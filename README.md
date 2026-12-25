@@ -3,7 +3,7 @@
   <img alt="Baptiste Teulier. I build software to survey, design and cost solar farms. Topographic plan of a solar farm, crossed by section line A-A'." src="assets/plan-light.svg" width="100%">
 </picture>
 
-I build desktop software for **solar energy** and **mapping**. My tools take a site from raw terrain data to a drawing, a study or a cost estimate. On the side, I'm building a video editor, a climate atlas and a few games.
+I build desktop software for **solar energy** and **mapping**. My tools take a site from raw terrain data to a drawing, a study or a cost estimate. On the side, I'm building a video editor, a climate atlas and a few games on my free time.
 
 ## From field to file
 
