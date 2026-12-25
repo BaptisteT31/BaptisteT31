@@ -1,0 +1,43 @@
+name: Update year figures
+
+on:
+  schedule:
+    - cron: "47 20 * * *"   # every evening, 21:47 or 22:47 in France
+  workflow_dispatch:
+  pull_request:             # dry run: generates everything, commits nothing
+    paths: ["scripts/**", ".github/workflows/update-year.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-year-${{ github.ref }}
+
+jobs:
+  update:
+    runs-on: windows-latest   # the artwork uses Bahnschrift, which ships with Windows
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install numpy contourpy fonttools
+      - name: Download the contribution calendar
+        run: python scripts/update_activity.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Redraw the year
+        run: python scripts/generate.py year
+      - name: Show the changes
+        run: git diff --stat; git diff README.md
+      - name: Commit
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets scripts
+          git diff --cached --quiet && exit 0
+          git commit -m "Update year figures"
+          git push

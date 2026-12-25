@@ -36,7 +36,7 @@ I build AI tools that run entirely on my own laptop, on an 8 GB GPU:
 
 - **[LibreStory](https://github.com/BaptisteT31/LibreStory)**: open-source video editor for Windows, in C++. It imports, cuts, plays and exports; it is still in development and has no installer yet.
 - **[TerraDynamics](https://github.com/BaptisteT31/TerraDynamics)**: climate atlas that runs locally, with a 3D globe. It compares two models and two temperature scenarios from 2070 to 2100.
-- **[GNU LibreDWG](https://github.com/LibreDWG/libredwg/pulls?q=is%3Apr+author%3ABaptisteT31+is%3Amerged)**: 17 fixes merged into the C library that reads and writes DWG files, mostly about keeping data intact through DXF.
+- **[GNU LibreDWG](https://github.com/LibreDWG/libredwg/pulls?q=is%3Apr+author%3ABaptisteT31+is%3Amerged)**: contributor to the open-source C library that reads and writes DWG files. My work covers DXF import and export, geometry, text encoding, previews and the API.
 - **[Elite Plinko](https://baptistet31.github.io/Elite-Plinko/)**: arcade game in the browser. The secret to winning? Don't play.
 
 ## 2026

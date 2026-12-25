@@ -4,13 +4,16 @@ The plan and the section share one terrain: section A-A' is sampled along the
 line drawn on the plan.
 
     pip install numpy contourpy fonttools
-    python scripts/generate.py
+    python scripts/generate.py         # everything
+    python scripts/generate.py year    # only the year, and its text in README.md
 
 Text is converted to outlines with Bahnschrift, which ships with Windows.
 """
 import datetime as dt
 import json
 import math
+import re
+import sys
 from pathlib import Path
 
 import contourpy
@@ -326,20 +329,46 @@ def coupe(c):
 
 
 # --- Activité : une année autour du soleil -----------------------------------
+def activite():
+    """Dernière année téléchargée par update_activity.py, avec ses totaux."""
+    fichier = max(ICI.glob("activity-*.json"))
+    jours = {dt.date.fromisoformat(k): v for k, v in json.loads(fichier.read_text()).items()}
+    serie = record = 0
+    for j in sorted(jours):
+        serie = serie + 1 if jours[j] else 0
+        record = max(record, serie)
+    return jours, f"{sum(jours.values()):,}", sum(v > 0 for v in jours.values()), record
+
+
+def lisezmoi():
+    """Met à jour le titre et le texte alternatif de l'année dans README.md."""
+    f = ICI.parent / "README.md"
+    jours, total, actifs, record = activite()
+    d = max(jours)
+    alt = (f"{d.year}, as of {d:%B} {d.day}: {total} contributions on GitHub, {actifs} days with at least one contribution, "
+           f"longest streak of {record} days. One ray per day around a sun.")
+    texte, n = re.subn(r'## \d{4}(\n\n<picture>\n.*year-dark\.svg.*\n  <img alt=")[^"]*', lambda m: f"## {d.year}{m[1]}{alt}", f.read_text(encoding="utf-8"))
+    if n != 1:
+        raise SystemExit("Year section not found in README.md")
+    f.write_text(texte, encoding="utf-8", newline="\n")
+
+
 def annee(c):
     H, cx, cy, r0, r1 = 440, 236, 220, 56, 178
-    jours = {dt.date.fromisoformat(k): v for k, v in json.loads((ICI / "activity-2026.json").read_text()).items()}
-    haut = max(jours.values())
+    jours, total, actifs, record = activite()
+    an = max(jours).year
+    duree = dt.date(an, 12, 31).timetuple().tm_yday
+    haut = max(1, *jours.values())
     ray = lambda v: r0 + (r1 - r0) * math.sqrt(v / haut)
     pol = lambda r, a: (cx + r * math.sin(a), cy - r * math.cos(a))
-    angle = lambda j: 2 * math.pi * (j.timetuple().tm_yday - 1) / 365
+    angle = lambda j: 2 * math.pi * (j.timetuple().tm_yday - 1) / duree
     reperes = [v for v in (10, 50, 100, 200) if v < haut * .9]
     o = [f'<circle cx="{cx}" cy="{cy}" r="{ray(v):.1f}" fill="none" stroke="{c["grille"]}"/>' for v in reperes]
     for m, nom in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")):
-        a = angle(dt.date(2026, m + 1, 1))
+        a = angle(dt.date(an, m + 1, 1))
         p, q = pol(r0, a), pol(r1 + 6, a)
         o.append(f'<path d="{chemin([p, q])}" stroke="{c["grille"]}"/>')
-        x, y = pol(r1 + 21, angle(dt.date(2026, m + 1, 15)))
+        x, y = pol(r1 + 21, angle(dt.date(an, m + 1, 15)))
         o.append(T(x, y + 5, nom, 14.5, c["doux"], 400, ancre="milieu"))
     # Du jaune au rouge vers l'extrémité : les journées chargées ressortent
     o.append(f'<defs><radialGradient id="feu" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{r1}"><stop offset="{r0/r1:.2f}" stop-color="{c["soleil"]}"/>'
@@ -349,28 +378,26 @@ def annee(c):
     d = "".join(chemin([pol(r0 + 1, angle(j)), pol(ray(v), angle(j))]) for j, v in jours.items() if v)
     o.append(f'<path d="{d}" stroke="url(#feu)" stroke-width="2.5" stroke-linecap="round"/>')
     o.append(f'<circle cx="{cx}" cy="{cy}" r="{r0-5}" fill="{c["soleil"]}"/>')
-    o.append(T(cx, cy + 9, "2026", 27, "#17262B", 700, ancre="milieu"))
+    o.append(T(cx, cy + 9, str(an), 27, "#17262B", 700, ancre="milieu"))
     for v in reperes:
         o.append(T(cx + 4, cy - ray(v) + 5, str(v), 13, c["encre"], 600, halo=c["fond"]))
-    total = f"{sum(jours.values()):,}"
-    actifs = sum(v > 0 for v in jours.values())
-    serie = record = 0
-    for j in sorted(jours):
-        serie = serie + 1 if jours[j] else 0
-        record = max(record, serie)
     for y, n, l1 in ((112, total, "contributions on GitHub"), (212, str(actifs), "days with at least one contribution"),
                      (312, str(record), "days in a row, longest streak")):
         o.append(T(500, y, n, 54, c["encre"], 700) + T(502, y + 27, l1, 18, c["doux"], 400))
     dernier = max(jours)
     o.append(T(502, 398, "One ray per day, square-root scale.", 14.5, c["doux"]))
     o.append(T(502, 418, f"Data as of {dernier:%B} {dernier.day}, {dernier.year}.", 14.5, c["doux"]))
-    return svg(H, f"2026: {total} contributions, {actifs} active days, longest streak {record} days", c, o)
+    return svg(H, f"{an}: {total} contributions, {actifs} active days, longest streak {record} days", c, o)
 
 
 if __name__ == "__main__":
+    dessins = {"plan": plan, "section": coupe, "year": annee}
+    choix = sys.argv[1:] or list(dessins)
     SORTIE.mkdir(exist_ok=True)
     for theme, c in THEMES.items():
-        for nom, dessin in (("plan", plan), ("section", coupe), ("year", annee)):
+        for nom in choix:
             f = SORTIE / f"{nom}-{theme}.svg"
-            f.write_text(dessin(c), encoding="utf-8")
+            f.write_text(dessins[nom](c), encoding="utf-8")
             print(f.name, f.stat().st_size // 1024, "Ko")
+    if "year" in choix:
+        lisezmoi()
