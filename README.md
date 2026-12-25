@@ -24,11 +24,13 @@ Most of these tools live in private repositories. Here is what they do:
 
 ## AI development
 
-I work with open-source models that run locally, on my own machine:
+I build AI tools that run entirely on my own laptop, on an 8 GB GPU:
 
+- **Assistant**: chat over documents and images, with specialised agents that split a goal into tasks and work through them.
+- **Voice**: text-to-speech, and dictation that works in any Windows application.
 - **Benchmarks**: my own test sets for comparing models, quantisations and reasoning settings on real work such as emails, long PDFs and code.
 - **Training**: training open-source models for specific tasks.
-- **Integration**: building models into my own tools, from document chat and task-running agents to speech synthesis and dictation.
+- **Integration**: building these models into my own tools.
 
 ## Open projects
 
