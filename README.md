@@ -22,8 +22,6 @@ Most of these tools live in private repositories. Here is what they do:
 | **Simulate** | Setbacks from trees and buildings, glare on roads and neighbours, agrivoltaics |
 | **Cost** | Collective self-consumption, battery sizing in 15-minute steps, local taxes, carbon footprint |
 
-A custom launcher installs these tools and keeps them up to date. Its next version, in Rust and Tauri, is being tested.
-
 ## Open projects
 
 - **[LibreStory](https://github.com/BaptisteT31/LibreStory)**: open-source video editor for Windows, in C++. It imports, cuts, plays and exports; it is still in development and has no installer yet.
