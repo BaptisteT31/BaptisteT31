@@ -22,6 +22,14 @@ Most of these tools live in private repositories. Here is what they do:
 | **Simulate** | Setbacks from trees and buildings, glare on roads and neighbours, agrivoltaics |
 | **Cost** | Collective self-consumption, battery sizing in 15-minute steps, local taxes, carbon footprint |
 
+## AI development
+
+I work with open-source models that run locally, on my own machine:
+
+- **Benchmarks**: my own test sets for comparing models, quantisations and reasoning settings on real work such as emails, long PDFs and code.
+- **Training**: training open-source models for specific tasks.
+- **Integration**: building models into my own tools, from document chat and task-running agents to speech synthesis and dictation.
+
 ## Open projects
 
 - **[LibreStory](https://github.com/BaptisteT31/LibreStory)**: open-source video editor for Windows, in C++. It imports, cuts, plays and exports; it is still in development and has no installer yet.
@@ -41,4 +49,5 @@ Most of these tools live in private repositories. Here is what they do:
 - **Computation and GIS**: Python, NumPy, Shapely, Rasterio, PDAL, PostGIS, HiGHS
 - **Interfaces**: PyQt, React, TypeScript, Tauri
 - **SketchUp plugins**: Ruby
+- **AI**: llama.cpp, PyTorch, Qwen, Whisper, Open WebUI
 - **Native**: C++, Rust, C

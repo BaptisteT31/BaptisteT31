@@ -260,9 +260,8 @@ def coupe(c):
     o.append(f'<path d="M{g} {sol(g)-20:.1f}L{d} {sol(d)-20:.1f}" stroke="{enc}" stroke-width="1.5" stroke-dasharray="6 4"/>')
     for x in (g, d):
         o.append(f'<path d="M{x} {sol(x)+3:.1f}v-31" stroke="{enc}" stroke-width="3.5"/><path d="M{x} {sol(x)-28:.1f}v-7" stroke="{c["toit"]}" stroke-width="3.5"/>')
-    x, y = 86, sol(86) - 30
-    o.append(f'<ellipse cx="{x}" cy="{sol(x):.1f}" rx="13" ry="3.5" fill="{c["ombre"]}" opacity=".3"/>'
-             f'<path d="M{x} {y+26:.1f}C{x-5} {y+4:.1f} {x-25} {y-8:.1f} {x-25} {y-28:.1f}A25 25 0 0 1 {x+25} {y-28:.1f}C{x+25} {y-8:.1f} {x+5} {y+4:.1f} {x} {y+26:.1f}Z" fill="{c["toit"]}"/>'
+    x, y = 86, sol(86) - 27
+    o.append(f'<path d="M{x} {y+26:.1f}C{x-5} {y+4:.1f} {x-25} {y-8:.1f} {x-25} {y-28:.1f}A25 25 0 0 1 {x+25} {y-28:.1f}C{x+25} {y-8:.1f} {x+5} {y+4:.1f} {x} {y+26:.1f}Z" fill="{c["toit"]}"/>'
              f'<circle cx="{x}" cy="{y-28:.1f}" r="15" fill="{fond}"/><path d="M{x+3} {y-39:.1f}l-10 13h6l-3 10l10 -13h-6Z" fill="{c["soleil"]}"/>')
     # 2. avion et nuage de points LiDAR
     sx, sy = 254, 124
