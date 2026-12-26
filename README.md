@@ -8,8 +8,10 @@ I build desktop software for **solar energy** and **mapping**. My tools take a s
 ## From field to file
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/section-dark.svg">
-  <img alt="Section A-A' of the same site, in five steps: prospect, survey, design, simulate, cost." src="assets/section-light.svg" width="100%">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/section-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/section-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-animated-dark.svg">
+  <img alt="Animated section A-A' of the same site, in five steps: prospect, survey, design, simulate, cost." src="assets/section-animated-light.svg" width="100%">
 </picture>
 
 Most of these tools live in private repositories. Here is what they do:
@@ -38,6 +40,10 @@ I build AI tools that run entirely on my own laptop, on an 8 GB GPU:
 - **[TerraDynamics](https://github.com/BaptisteT31/TerraDynamics)**: climate atlas that runs locally, with a 3D globe. It compares two models and two temperature scenarios from 2070 to 2100.
 - **[GNU LibreDWG](https://github.com/LibreDWG/libredwg/pulls?q=is%3Apr+author%3ABaptisteT31+is%3Amerged)**: contributor to the open-source C library that reads and writes DWG files. My work covers DXF import and export, geometry, text encoding, previews and the API.
 - **[Elite Plinko](https://baptistet31.github.io/Elite-Plinko/)**: arcade game in the browser. The secret to winning? Don't play.
+
+| [TerraDynamics](https://github.com/BaptisteT31/TerraDynamics) | [Elite Plinko](https://baptistet31.github.io/Elite-Plinko/) |
+|---|---|
+| <img alt="TerraDynamics: a rotating globe of air temperature, year by year from 2070 to 2100" src="assets/terradynamics.webp" width="100%"> | <img alt="Elite Plinko: coins falling through the pegs of the board" src="assets/elite-plinko.webp" width="100%"> |
 
 ## 2026
 

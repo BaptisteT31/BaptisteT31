@@ -494,7 +494,7 @@ def annee(c):
 
 
 if __name__ == "__main__":
-    dessins = {"plan": plan, "section": coupe, "year": annee}
+    dessins = {"plan": plan, "section": coupe, "section-animated": lambda c: coupe(c, anime=True), "year": annee}
     choix = sys.argv[1:] or list(dessins)
     SORTIE.mkdir(exist_ok=True)
     for theme, c in THEMES.items():
