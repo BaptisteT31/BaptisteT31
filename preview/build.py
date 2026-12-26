@@ -34,7 +34,7 @@ def terrain():
     faces = []
     X0, X1, Y0, Y1 = 330, 860, 0, 340
     def z(x, y):   # relief adouci, posé sur un socle
-        return float(g.altitude(np.float64(x), np.float64(y))) * .75 + 45
+        return float(g.altitude(np.float64(x), np.float64(y))) * 1.05 + 55
     def p(x, y, h):
         return (x - (X0 + X1) / 2, (Y0 + Y1) / 2 - y, h)
     def quad(a, b, c, d):
@@ -62,7 +62,7 @@ def terrain():
         for a, b in blocs:
             coupes = np.linspace(a, b, max(2, round((b - a) / 45) + 1))
             for x0, x1 in zip(coupes, coupes[1:]):
-                bas, haut = y + g.HAUT, y
+                bas, haut = y + 6, y   # plus raides que sur le plan, pour rester lisibles sans couleur
                 zb = [z(x, bas) + 3 for x in (x0, x1)]
                 zh = [z(x, haut) + 10 for x in (x0, x1)]
                 s = [p(x0, bas, zb[0]), p(x1, bas, zb[1]), p(x1, haut, zh[1]), p(x0, haut, zh[0])]
@@ -84,7 +84,7 @@ def terrain():
         tour = [p(x + 7 * math.cos(k * 2 * math.pi / 5), y - 7 * math.sin(k * 2 * math.pi / 5), z(x, y) - 1) for k in range(5)]
         faces.extend((tour[k], tour[(k + 1) % 5], p(x, y, z(x, y) + h)) for k in range(5))
     # Hameau et postes : murs et toit à deux pans
-    for x, y, l, h, m in ((676, 296, 24, 13, 9), (708, 312, 16, 12, 8), (672, 320, 14, 11, 8), (595, 169, 10, 7, 7), (555, 259, 10, 7, 7)):
+    for x, y, l, h, m in ((676, 296, 24, 13, 13), (708, 312, 16, 12, 11), (672, 320, 14, 11, 11), (595, 169, 10, 7, 7), (555, 259, 10, 7, 7)):
         sol = z(x + l / 2, y + h / 2)
         b = [p(x, y + h, sol - 4), p(x + l, y + h, sol - 4), p(x + l, y, sol - 4), p(x, y, sol - 4)]
         t = [(a, o, sol + m) for a, o, _ in b]
