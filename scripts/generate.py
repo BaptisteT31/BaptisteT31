@@ -227,7 +227,73 @@ def feuillu(x, y, h, c):
             + "".join(f'<circle cx="{x+dx*r:.1f}" cy="{y-h*.66+dy*r:.1f}" r="{r*k:.1f}" fill="{c["arbre2"]}"/>' for dx, dy, k in ((-.6, .05, .45), (.15, -.7, .5))))
 
 
-def coupe(c):
+def ombre_fixe(c, a, cime, s, sol):
+    o = []
+    pente = (cime[1] - s[1]) / (cime[0] - s[0])
+    xo = cime[0]
+    while cime[1] + pente * (xo - cime[0]) < sol(xo) and xo < 690:
+        xo += .5
+    bande = [(x, sol(x)) for x in np.linspace(a, xo, 24)]
+    o.append(f'<path d="{chemin(bande)}L{cime[0]} {cime[1]:.1f}Z" fill="{c["ombre"]}" opacity=".22"/>')
+    o.append(f'<path d="{chemin(bande)}" stroke="{c["ombre"]}" stroke-width="5" opacity=".6" fill="none"/>')
+    o.append(f'<path d="M{s[0]} {s[1]}L{xo:.1f} {sol(xo):.1f}" stroke="{c["soleil"]}" stroke-width="2" stroke-dasharray="7 4"/>')
+    o.append(f'<circle cx="{s[0]}" cy="{s[1]}" r="42" fill="url(#halo)"/><circle cx="{s[0]}" cy="{s[1]}" r="15" fill="{c["soleil"]}"/>')
+    o.append("<g>" + "".join(f'<path d="M{s[0]+20*math.cos(k*math.pi/6):.1f} {s[1]+20*math.sin(k*math.pi/6):.1f}L{s[0]+26*math.cos(k*math.pi/6):.1f} {s[1]+26*math.sin(k*math.pi/6):.1f}" stroke="{c["soleil"]}" stroke-width="2.4" stroke-linecap="round"/>' for k in range(12)) + "</g>")
+    return "".join(o)
+
+
+JOUR = (1, 13)   # lever et coucher du soleil dans la boucle
+
+
+def journee(c, a, cime, sol):
+    """Le soleil passe d'un côté à l'autre de l'arbre ; l'ombre au sol suit la même géométrie que la version fixe."""
+    pas = np.linspace(0, 1, 25)
+    soleils = [(526 + 150 * u, 108 + 44 * (2 * u - 1) ** 2) for u in pas]
+    volumes, traces, rayons = [], [], []
+    for sx, sy in soleils:
+        dx = cime[0] - sx
+        dx = dx if abs(dx) > 1 else 1
+        sens, pente, xo = (1 if dx > 0 else -1), (cime[1] - sy) / dx, cime[0]
+        while cime[1] + pente * (xo - cime[0]) < sol(xo) and 535 < xo < 690:
+            xo += .5 * sens
+        bande = [(x, sol(x)) for x in np.linspace(a, xo, 16)]
+        volumes.append(f"{chemin(bande)}L{cime[0]} {cime[1]:.1f}Z")
+        traces.append(chemin(bande))
+        rayons.append(f"M{sx:.1f} {sy:.1f}L{xo:.1f} {sol(xo):.1f}")
+    lever, coucher = JOUR
+    temps = [0, *(lever + (coucher - lever) * pas), CYCLE]
+    boucle = lambda v: [v[0], *v, v[-1]]
+    fondu = anim("opacity", (0, 0, 1, 1, 0, 0), (0, lever, lever + .8, coucher - .8, coucher, CYCLE))
+    astre = (f'<circle r="42" fill="url(#halo)"/><circle r="15" fill="{c["soleil"]}"/>'
+             + "".join(f'<path d="M{20*math.cos(k*math.pi/6):.1f} {20*math.sin(k*math.pi/6):.1f}L{26*math.cos(k*math.pi/6):.1f} {26*math.sin(k*math.pi/6):.1f}" stroke="{c["soleil"]}" stroke-width="2.4" stroke-linecap="round"/>' for k in range(12)))
+    course = (f'<animateTransform attributeName="transform" type="translate" dur="{CYCLE}s" repeatCount="indefinite" '
+              f'values="{";".join(f"{x:.1f} {y:.1f}" for x, y in boucle(soleils))}" keyTimes="{";".join(f"{t/CYCLE:.4f}" for t in temps)}"/>')
+    return (f'<g>{fondu}<path fill="{c["ombre"]}" opacity=".22" d="{volumes[6]}">{anim("d", boucle(volumes), temps)}</path>'
+            f'<path stroke="{c["ombre"]}" stroke-width="5" opacity=".6" fill="none" d="{traces[6]}">{anim("d", boucle(traces), temps)}</path>'
+            f'<path stroke="{c["soleil"]}" stroke-width="2" stroke-dasharray="7 4" d="{rayons[6]}">{anim("d", boucle(rayons), temps)}</path>'
+            f'<g transform="translate({soleils[6][0]:.1f} {soleils[6][1]:.1f})">{course}{astre}</g></g>')
+
+
+CYCLE = 16   # durée de la boucle animée, en secondes
+
+
+def anim(attr, valeurs, temps, mode="linear"):
+    """Animation SMIL en boucle ; temps en secondes, de 0 à CYCLE."""
+    return (f'<animate attributeName="{attr}" dur="{CYCLE}s" repeatCount="indefinite" calcMode="{mode}" '
+            f'values="{";".join(map(str, valeurs))}" keyTimes="{";".join(f"{t/CYCLE:.4f}" for t in temps)}"/>')
+
+
+def apparait(t):
+    """Visible de l'instant t jusqu'à la fin de la boucle, puis fondu."""
+    return anim("opacity", (0, 0, 1, 1, 0), (0, t, t + .25, CYCLE - .8, CYCLE))
+
+
+def apparait_entre(t0, t1):
+    return anim("opacity", (0, 0, 1, 1, 0, 0), (0, t0, t0 + .25, t1, t1 + .25, CYCLE))
+
+
+def coupe(c, anime=False):
+    """anime=True : l'avion passe, le soleil fait sa journée, les batteries se chargent puis se vident."""
     H = 400
     t = np.linspace(0, 1, 173)
     z = altitude(A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1]))
@@ -269,21 +335,51 @@ def coupe(c):
     # 2. avion et nuage de points LiDAR
     sx, sy = 254, 124
     larg = [(sx + k, sol(sx + k)) for k in range(-62, 63, 4)]
-    o.append(f'<path d="{chemin([(sx, sy + 6)] + larg, True)}" fill="{c["eau"]}" opacity=".16"/>')
+    # Animation : l'avion ralentit au-dessus de la zone relevée, chaque colonne de points apparaît à son passage
+    vol = ((W + 60, 0), (sx + 85, 3), (sx - 85, 7), (-60, 9.5), (-60, CYCLE))
+    passage = lambda x: float(np.interp(-x, [-v[0] for v in vol[:4]], [v[1] for v in vol[:4]]))
+    if anime:
+        faisceau = [(sx + k, sol(sx) + 3) for k in (-24, 24)]
+        rayons = "".join(f"M{sx} {sy+6}L{sx+k} {sol(sx)+3:.1f}" for k in range(-24, 25, 12))
+        t0, t1 = passage(sx + 62), passage(sx - 62)
+        translation = (f'<animateTransform attributeName="transform" type="translate" dur="{CYCLE}s" repeatCount="indefinite" '
+                       f'calcMode="spline" keySplines=".2 .3 .6 1;0 0 1 1;.4 0 .8 .7;0 0 1 1" '
+                       f'values="{";".join(f"{x-sx} 0" for x, _ in vol)}" keyTimes="{";".join(f"{t/CYCLE:.4f}" for _, t in vol)}"/>')
+        o.append(f'<g>{translation}<g>{anim("opacity", (0, 0, 1, 1, 0, 0), (0, t0 - .4, t0, t1, t1 + .4, CYCLE))}'
+                 f'<path d="{chemin([(sx, sy + 6)] + faisceau, True)}" fill="{c["eau"]}" opacity=".2"/>'
+                 f'<path d="{rayons}" stroke="{c["eau"]}"/></g></g>')
+    else:
+        o.append(f'<path d="{chemin([(sx, sy + 6)] + larg, True)}" fill="{c["eau"]}" opacity=".16"/>')
+    points = {}
+    def point(x, y, r):
+        points.setdefault(round((x - sx) / 6), []).append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{c["eau"]}"/>')
     for k, (x, y) in enumerate(larg):
-        if k % 5 == 0:
+        if k % 5 == 0 and not anime:
             o.append(f'<path d="M{sx} {sy+6}L{x} {y:.1f}" stroke="{c["eau"]}" stroke-width="1"/>')
     alea = np.random.default_rng(7)
     for x, y in larg:
-        o.append(f'<circle cx="{x}" cy="{y:.1f}" r="2.3" fill="{c["eau"]}"/>')
+        if anime:
+            point(x, y, 2.3)
+        else:
+            o.append(f'<circle cx="{x}" cy="{y:.1f}" r="2.3" fill="{c["eau"]}"/>')
     for bx, bh in ((sx - 34, 30), (sx + 32, 38)):
         for _ in range(34):
             a, q = alea.uniform(0, 6.28), math.sqrt(alea.random())
-            o.append(f'<circle cx="{bx+q*bh*.36*math.cos(a):.1f}" cy="{sol(bx)-bh*.72+q*bh*.42*math.sin(a):.1f}" r="1.7" fill="{c["eau"]}"/>')
-        o += [f'<circle cx="{bx}" cy="{sol(bx)-k:.1f}" r="1.7" fill="{c["eau"]}"/>' for k in range(4, int(bh * .35), 4)]
+            if anime:
+                point(bx + q * bh * .36 * math.cos(a), sol(bx) - bh * .72 + q * bh * .42 * math.sin(a), 1.7)
+            else:
+                o.append(f'<circle cx="{bx+q*bh*.36*math.cos(a):.1f}" cy="{sol(bx)-bh*.72+q*bh*.42*math.sin(a):.1f}" r="1.7" fill="{c["eau"]}"/>')
+        for k in range(4, int(bh * .35), 4):
+            if anime:
+                point(bx, sol(bx) - k, 1.7)
+            else:
+                o.append(f'<circle cx="{bx}" cy="{sol(bx)-k:.1f}" r="1.7" fill="{c["eau"]}"/>')
+    if anime:
+        o += [f'<g>{apparait(passage(sx + 6 * k))}{"".join(p)}</g>' for k, p in sorted(points.items())]
+        o.append(f"<g>{translation}")
     o.append(f'<path d="M{sx-38} {sy}C{sx-34} {sy-7} {sx-25} {sy-9} {sx-15} {sy-9}H{sx+26}L{sx+37} {sy-25}H{sx+45}L{sx+41} {sy-4}C{sx+25} {sy+3} {sx-25} {sy+8} {sx-38} {sy}Z" fill="{enc}"/>'
              f'<path d="M{sx-9} {sy-2}h20l13 9h-10Z" fill="{c["doux"]}"/><path d="M{sx-28} {sy-5}l6 -2.5h5v3Z" fill="{fond}"/>'
-             + "".join(f'<circle cx="{sx-8+7*k}" cy="{sy-5.5}" r="1.4" fill="{fond}"/>' for k in range(5)))
+             + "".join(f'<circle cx="{sx-8+7*k}" cy="{sy-5.5}" r="1.4" fill="{fond}"/>' for k in range(5)) + ("</g>" if anime else ""))
     # 3. tables sur pieux, cotes d'espacement
     rangs = [374, 415, 456, 497]
     for x in rangs:
@@ -295,32 +391,39 @@ def coupe(c):
     # 4. soleil au sud (côté A, face aux tables), ombre portée vers le nord
     a, h = 606, 78
     cime, s = (a + 8, sol(a) - h * .84), (566, 122)
-    pente = (cime[1] - s[1]) / (cime[0] - s[0])
-    xo = cime[0]
-    while cime[1] + pente * (xo - cime[0]) < sol(xo) and xo < 690:
-        xo += .5
-    bande = [(x, sol(x)) for x in np.linspace(a, xo, 24)]
-    o.append(f'<path d="{chemin(bande)}L{cime[0]} {cime[1]:.1f}Z" fill="{c["ombre"]}" opacity=".22"/>')
-    o.append(f'<path d="{chemin(bande)}" stroke="{c["ombre"]}" stroke-width="5" opacity=".6" fill="none"/>')
-    o.append(f'<path d="M{s[0]} {s[1]}L{xo:.1f} {sol(xo):.1f}" stroke="{c["soleil"]}" stroke-width="2" stroke-dasharray="7 4"/>')
-    o.append(f'<circle cx="{s[0]}" cy="{s[1]}" r="42" fill="url(#halo)"/><circle cx="{s[0]}" cy="{s[1]}" r="15" fill="{c["soleil"]}"/>')
-    o.append("<g>" + "".join(f'<path d="M{s[0]+20*math.cos(k*math.pi/6):.1f} {s[1]+20*math.sin(k*math.pi/6):.1f}L{s[0]+26*math.cos(k*math.pi/6):.1f} {s[1]+26*math.sin(k*math.pi/6):.1f}" stroke="{c["soleil"]}" stroke-width="2.4" stroke-linecap="round"/>' for k in range(12)) + "</g>")
+    if anime:
+        o.append(journee(c, a, cime, sol))
+    else:
+        o.append(ombre_fixe(c, a, cime, s, sol))
     o.append(feuillu(a - 32, sol(a - 32), 52, c) + feuillu(a, sol(a), h, c))
     # 5. batteries, pylône, production et stockage
     for k in range(2):
         x = p0 + 6 + k * 50
         o.append(f'<path d="M{x} {yp-32:.1f}h45v31h-45Z" fill="{c["panneau"]}"/><path d="M{x} {yp-32:.1f}h45v5h-45Z" fill="{c["cellule"]}"/><path d="M{x+4} {yp-1:.1f}h7M{x+34} {yp-1:.1f}h7" stroke="{enc}" stroke-width="3"/>')
         for q in range(4):
+            if anime:   # charge pendant le surplus de midi, décharge le soir
+                n, t = k * 4 + q, lambda u: JOUR[0] + (JOUR[1] - JOUR[0]) * u
+                plein = apparait_entre(t(.36) + n * .33, 15.2 - n * .33)
+                o.append(f'<path d="M{x+6+q*9} {yp-22:.1f}h6v15h-6Z" fill="{fond}" opacity=".35"/>'
+                         f'<path d="M{x+6+q*9} {yp-22:.1f}h6v15h-6Z" fill="{c["soleil"]}">{plein}</path>')
+                continue
             o.append(f'<path d="M{x+6+q*9} {yp-22:.1f}h6v15h-6Z" fill="{c["soleil"] if q < 3 - k else fond}" opacity="{1 if q < 3 - k else .35}"/>')
     x, y = 830, sol(830)
+    if anime:   # le courant part vers le réseau pendant la décharge
+        cable = f"M{p1-7} {yp-26:.1f}C{p1+4} {yp-28:.1f} {x-22} {y-70:.1f} {x-15} {y-84:.1f}Q{x+12} {y-72:.1f} {W} {y-82:.1f}"
+        o.append(f'<g>{apparait_entre(12.6, 15.2)}' + "".join(
+            f'<circle r="3.2" fill="{c["soleil"]}"><animateMotion path="{cable}" dur="1.2s" begin="{-.4*k:.1f}s" repeatCount="indefinite"/></circle>' for k in range(3)) + "</g>")
     o.append(f'<path d="M{p1-7} {yp-26:.1f}C{p1+4} {yp-28:.1f} {x-22} {y-70:.1f} {x-15} {y-84:.1f}M{x-15} {y-84:.1f}Q{x+12} {y-72:.1f} {W} {y-82:.1f}M{x+15} {y-84:.1f}Q{x+24} {y-79:.1f} {W} {y-86:.1f}" stroke="{enc}" stroke-width="1" fill="none"/>')
     o.append(f'<path d="M{x-11} {y+3:.1f}L{x-3} {y-104:.1f}H{x+3}L{x+11} {y+3:.1f}M{x-15} {y-88:.1f}H{x+15}M{x-10} {y-12:.1f}L{x+7} {y-42:.1f}L{x-5.5} {y-68:.1f}L{x+4} {y-88:.1f}M{x+10} {y-12:.1f}L{x-7} {y-42:.1f}L{x+5.5} {y-68:.1f}L{x-4} {y-88:.1f}" stroke="{enc}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>')
     gx, base, l = 706, yp - 52, 88
     prod = lambda u: 48 * math.exp(-((u - .46) / .17) ** 2)
     pts = [(u, prod(u)) for u in np.linspace(0, 1, 61)]
+    if anime:   # la courbe se trace au rythme du soleil
+        o.append(f'<clipPath id="jour"><rect x="{gx}" y="{base-60:.1f}" height="62" width="{l}">'
+                 f'{anim("width", (0, 0, l, l, 0), (0, JOUR[0], JOUR[1], CYCLE - .5, CYCLE))}</rect></clipPath><g clip-path="url(#jour)">')
     o.append(f'<path d="M{gx} {base:.1f}L{chemin([(gx+l*u, base-v) for u, v in pts])[1:]}L{gx+l} {base:.1f}Z" fill="{c["soleil"]}"/>')
     haut = [(gx + l * u, base - v) for u, v in pts if v > 26]
-    o.append(f'<path d="{chemin(haut, True)}" fill="{c["panneau"]}"/>')
+    o.append(f'<path d="{chemin(haut, True)}" fill="{c["panneau"]}"/>' + ("</g>" if anime else ""))
     o.append(f'<path d="M{gx} {base-56:.1f}V{base:.1f}H{gx+l+4}" stroke="{enc}" stroke-width="1.5" fill="none"/>')
     for x, nom, an in ((14, "A", "debut"), (W - 14, "A'", "fin")):
         o.append(T(x, H - 14, nom, 17, c["encre"], 700, ancre=an))

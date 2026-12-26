@@ -1,0 +1,58 @@
+{
+ "finished": 0,
+ "players": {
+  "demo-visitor-1": 6,
+  "demo-visitor-2": 11
+ },
+ "last": [
+  [
+   "B2",
+   "demo-visitor-2"
+  ],
+  [
+   "E2",
+   "demo-visitor-1"
+  ],
+  [
+   "B3",
+   "demo-visitor-2"
+  ],
+  [
+   "A3",
+   "demo-visitor-2"
+  ],
+  [
+   "A2",
+   "demo-visitor-1"
+  ]
+ ],
+ "parcel": 1,
+ "trees": [
+  "B4",
+  "E1",
+  "G2",
+  "G4",
+  "H1",
+  "I1",
+  "I3"
+ ],
+ "panels": {
+  "J2": "demo-visitor-1",
+  "D3": "demo-visitor-2",
+  "J1": "demo-visitor-2",
+  "A4": "demo-visitor-1",
+  "H4": "demo-visitor-2",
+  "C2": "demo-visitor-2",
+  "G1": "demo-visitor-1",
+  "F1": "demo-visitor-2",
+  "B1": "demo-visitor-2",
+  "G5": "demo-visitor-1",
+  "C3": "demo-visitor-2",
+  "D1": "demo-visitor-2",
+  "A2": "demo-visitor-1",
+  "A3": "demo-visitor-2",
+  "B3": "demo-visitor-2",
+  "E2": "demo-visitor-1",
+  "B2": "demo-visitor-2"
+ }
+}

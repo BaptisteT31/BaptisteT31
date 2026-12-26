@@ -1,0 +1,52 @@
+name: Solar parcel game
+
+on:
+  issues:              # GitHub only runs this from the default branch
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: solar-game    # one move at a time
+
+jobs:
+  play:
+    if: startsWith(github.event.issue.title, 'solar:')
+    runs-on: windows-latest   # the artwork uses Bahnschrift, which ships with Windows
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install numpy contourpy fonttools
+      - name: Play the move
+        id: move
+        run: python preview/game.py
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+      - name: Redraw the board
+        if: steps.move.outputs.played == 'true'
+        run: python preview/build.py game
+      - name: Commit
+        if: steps.move.outputs.played == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview
+          git commit -m "Solar parcel: new panel"
+          git pull --rebase
+          git push
+      - name: Answer and close
+        shell: bash
+        run: gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY" --comment "$MESSAGE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          MESSAGE: ${{ steps.move.outputs.message }}

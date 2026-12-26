@@ -1,0 +1,30 @@
+name: Build the trial page
+
+on:
+  push:
+    branches: [claude/project-thread-m2wffi]
+    paths: ["preview/*.py", "preview/game.json", "scripts/generate.py", ".github/workflows/preview.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest   # the artwork uses Bahnschrift, which ships with Windows
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install numpy contourpy fonttools
+      - run: python preview/build.py
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview
+          git diff --cached --quiet && exit 0
+          git commit -m "Build the trial page"
+          git push
