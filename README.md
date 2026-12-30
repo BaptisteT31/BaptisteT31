@@ -49,7 +49,7 @@ I build AI tools that run entirely on my own laptop, on an 8 GB GPU:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/year-dark.svg">
-  <img alt="2026, as of December 29: 2,401 contributions on GitHub, 204 days with at least one contribution, longest streak of 27 days. One ray per day around a sun." src="assets/year-light.svg" width="100%">
+  <img alt="2026, as of December 30: 2,445 contributions on GitHub, 205 days with at least one contribution, longest streak of 27 days. One ray per day around a sun." src="assets/year-light.svg" width="100%">
 </picture>
 
 ## What I use
